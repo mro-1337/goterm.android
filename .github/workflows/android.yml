@@ -1,0 +1,40 @@
+# Builds the Android APK on every push. Download it from the run's "Artifacts" section
+# (Actions tab > latest run > goterm-apk). Pushing a tag like v1.16.4 also publishes it as a GitHub Release.
+name: android-apk
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build Go engine for every Android ABI
+        run: sh android/build-engine.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Build APK
+        run: gradle assembleDebug --stacktrace
+        working-directory: android
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk goterm-android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goterm-apk
+          path: goterm-android.apk
+      - name: Publish release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: goterm-android.apk
