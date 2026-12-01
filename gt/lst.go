@@ -92,7 +92,7 @@ func parseLst(r io.Reader) ([]DialEntry, error) {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 64*1024), 1<<20)
 	for sc.Scan() {
-		ln := strings.TrimSpace(strings.TrimPrefix(sc.Text(), "\ufeff"))
+		ln := strings.TrimSpace(strings.TrimPrefix(sc.Text(), "﻿"))
 		if strings.HasPrefix(ln, "[") && strings.HasSuffix(ln, "]") {
 			out = append(out, DialEntry{Name: ln[1 : len(ln)-1], Port: 23, Conn: "telnet", Mode: "80x25"})
 			cur = &out[len(out)-1]
@@ -197,7 +197,8 @@ func FetchLst(raw string) ([]DialEntry, error) {
 	resp, err := webClient(false).Get(u.String())
 	if err != nil && isCertError(err) {
 		resp, err = webClient(true).Get(u.String())
-	}	if err != nil {
+	}
+	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
@@ -257,7 +258,8 @@ func isCertError(err error) bool {
 	return errors.As(err, &ua) || errors.As(err, &ci) || errors.As(err, &hn) || errors.As(err, &cv)
 }
 
-func entryKey(e DialEntry) string {	c := e.Conn
+func entryKey(e DialEntry) string {
+	c := e.Conn
 	if c == "" {
 		c = "telnet"
 	}
