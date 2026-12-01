@@ -1,0 +1,73 @@
+# On every push to main: builds the Android APK and the Windows/Linux programs, and publishes them all as a
+# GitHub Release named after the version in gt/version.go (for example v1.17.0). Find it under "Releases" on the
+# repository page. Run it by hand from the Actions tab with "Run workflow".
+name: build-and-release
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: gt/go.mod
+      - name: Read version
+        run: echo "VERSION=$(grep -o '"[0-9.]*"' gt/version.go | head -1 | tr -d '"')" >> "$GITHUB_ENV"
+      - name: Build Windows and Linux programs
+        working-directory: gt
+        run: |
+          set -e
+          export CGO_ENABLED=0
+          mkdir -p ../out
+          for a in amd64:x64 386:x86 arm64:arm64 arm:arm; do
+            arch=${a%%:*}; dir=${a##*:}
+            export GOARM=7
+            for os in windows linux; do
+              if [ $os = windows ] && [ $dir = arm ]; then continue; fi
+              d=goterm-$VERSION-$os-$dir; mkdir -p ../pkg/$d
+              if [ $os = windows ]; then
+                GOOS=windows GOARCH=$arch go build -trimpath -ldflags "-s -w -H windowsgui" -o ../pkg/$d/goterm.exe .
+              else
+                GOOS=linux GOARCH=$arch go build -trimpath -ldflags "-s -w" -o ../pkg/$d/goterm .
+                GOOS=linux GOARCH=$arch go build -tags cli -trimpath -ldflags "-s -w" -o ../pkg/$d/goterm-cli .
+              fi
+              cp README.md CHANGELOG.md ../pkg/$d/; cp -r docs ../pkg/$d/
+              (cd ../pkg && zip -qr ../out/$d.zip $d)
+            done
+          done
+      - name: Build Go engine for every Android ABI
+        run: sh gt/android/build-engine.sh
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # The runner image already ships the Android SDK; just accept the licenses.
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.7
+      - name: Build APK
+        run: gradle assembleDebug --stacktrace
+        working-directory: gt/android
+      - name: Collect files
+        run: |
+          cp gt/android/app/build/outputs/apk/debug/app-debug.apk out/goterm-$VERSION-android.apk
+          (cd gt && zip -qr ../out/goterm-$VERSION-source.zip . -x 'android/app/build/*' -x 'android/.gradle/*')
+      - uses: actions/upload-artifact@v4
+        with:
+          name: goterm-release-files
+          path: out/*
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ env.VERSION }}
+          name: GoTerm ${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          files: out/*
+          body_path: gt/CHANGELOG.md
