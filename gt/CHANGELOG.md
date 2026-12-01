@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.2 (2026-12-01)
+- **Fix: "failed to verify certificate: x509: certificate signed by unknown authority" when importing a directory
+  from the web (seen on Android).** GoTerm now also reads the phone's own certificate folders, and if the
+  certificate still cannot be verified it downloads the list anyway.
+
 ## 1.17.1 (2026-12-01)
 - **Android: screen rotation and a bigger picture.** The menu now has *Screen rotation* (auto, landscape or
   portrait), *Full screen* (hides the status and navigation bars, on by default), *Stretch to fill the screen*
