@@ -92,7 +92,7 @@ func parseLst(r io.Reader) ([]DialEntry, error) {
 	sc := bufio.NewScanner(r)
 	sc.Buffer(make([]byte, 64*1024), 1<<20)
 	for sc.Scan() {
-		ln := strings.TrimSpace(strings.TrimPrefix(sc.Text(), "﻿"))
+		ln := strings.TrimSpace(strings.TrimPrefix(sc.Text(), "\ufeff"))
 		if strings.HasPrefix(ln, "[") && strings.HasSuffix(ln, "]") {
 			out = append(out, DialEntry{Name: ln[1 : len(ln)-1], Port: 23, Conn: "telnet", Mode: "80x25"})
 			cur = &out[len(out)-1]
