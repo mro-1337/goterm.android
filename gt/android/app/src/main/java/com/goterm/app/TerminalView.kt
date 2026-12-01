@@ -40,6 +40,14 @@ class TerminalView(context: Context, private val engine: Engine) : View(context)
             layoutDest()
             invalidate()
         }
+
+    /** false = keep the picture's shape (fit); true = stretch it over the whole view. */
+    var stretch = false
+        set(v) {
+            field = v
+            layoutDest()
+            invalidate()
+        }
     private val paint = Paint().apply { isFilterBitmap = true }
 
     // Sticky modifiers set by the key bar.
@@ -90,6 +98,10 @@ class TerminalView(context: Context, private val engine: Engine) : View(context)
 
     private fun layoutDest() {
         if (fbW == 0 || fbH == 0 || width == 0 || height == 0) return
+        if (stretch) {
+            dest.set(0, 0, width, height)
+            return
+        }
         if (stretch) {
             dest.set(0, 0, width, height)
             return
