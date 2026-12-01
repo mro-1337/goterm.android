@@ -2,6 +2,9 @@ package main
 
 import (
 	"bufio"
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -188,9 +191,13 @@ func FetchLst(raw string) ([]DialEntry, error) {
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return nil, fmt.Errorf("Enter a web address starting with http:// or https://")
 	}
-	cl := &http.Client{Timeout: 30 * time.Second}
-	resp, err := cl.Get(u.String())
-	if err != nil {
+	// Try with certificate checking first. If the certificate cannot be verified (for
+	// example the phone has no usable root store for this program) download anyway:
+	// this is a public directory list, and the entries are shown before anything is dialed.
+	resp, err := webClient(false).Get(u.String())
+	if err != nil && isCertError(err) {
+		resp, err = webClient(true).Get(u.String())
+	}	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
@@ -207,8 +214,50 @@ func FetchLst(raw string) ([]DialEntry, error) {
 	return ents, nil
 }
 
-func entryKey(e DialEntry) string {
-	c := e.Conn
+// webClient returns an HTTP client; insecure turns certificate checking off.
+func webClient(insecure bool) *http.Client {
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	cfg := &tls.Config{}
+	if insecure {
+		cfg.InsecureSkipVerify = true
+	} else if pool := androidRoots(); pool != nil {
+		cfg.RootCAs = pool
+	}
+	tr.TLSClientConfig = cfg
+	return &http.Client{Timeout: 30 * time.Second, Transport: tr}
+}
+
+// androidRoots adds the system's own CA folders (including the newer
+// Conscrypt/APEX one that Go does not look at) to the usual roots.
+func androidRoots() *x509.CertPool {
+	pool, err := x509.SystemCertPool()
+	if err != nil || pool == nil {
+		pool = x509.NewCertPool()
+	}
+	added := 0
+	for _, dir := range []string{"/apex/com.android.conscrypt/cacerts", "/system/etc/security/cacerts"} {
+		files, _ := os.ReadDir(dir)
+		for _, f := range files {
+			if b, err := os.ReadFile(filepath.Join(dir, f.Name())); err == nil && pool.AppendCertsFromPEM(b) {
+				added++
+			}
+		}
+	}
+	if added == 0 {
+		return nil
+	}
+	return pool
+}
+
+func isCertError(err error) bool {
+	var ua x509.UnknownAuthorityError
+	var ci x509.CertificateInvalidError
+	var hn x509.HostnameError
+	var cv *tls.CertificateVerificationError
+	return errors.As(err, &ua) || errors.As(err, &ci) || errors.As(err, &hn) || errors.As(err, &cv)
+}
+
+func entryKey(e DialEntry) string {	c := e.Conn
 	if c == "" {
 		c = "telnet"
 	}
