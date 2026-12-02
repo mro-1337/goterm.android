@@ -11,8 +11,8 @@ android {
         applicationId = "com.goterm.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 17
-        versionName = "1.17.2"
+        versionCode = 19
+        versionName = "1.18.1"
     }
 
     buildTypes {
