@@ -1,4 +1,4 @@
-# GoTerm 1.19.2 - User Guide
+# GoTerm 1.19.3 - User Guide
 
 GoTerm is a Windows telnet/BBS terminal modelled on SyncTERM. Run `goterm.exe`; no installation is needed.
 Settings are stored in `%APPDATA%\GoTerm\config.json`.
@@ -320,6 +320,11 @@ polygon-Bezier commands, SkyPix, and sound. These are accepted and ignored.
 
 The RIPscrip engine is a port of the one in SyncTERM (ripper.c, GPL-2.0-or-later, by Stephen Hurd and contributors),
 including its tables and the BGI-compatible drawing. See NOTICE.md.
+
+## Android (no F-keys)
+The phone has no F-keys, so the key bar has a **Commands** button (also in Menu): Help (F1), Settings (F2), ANSI
+palette (F3), Color theme (F4), Quick connect (Alt+Q), Import a list (F7), Check for updates (F9) and Quit (F10).
+You can also tap any command in the list under the dialing directory. *Send a function key...* sends F1-F12 to the BBS.
 
 ## Test settings
 Settings > *Test settings (color and sound test)...* shows a test pattern: the 16, 256 and truecolor ramps, text
