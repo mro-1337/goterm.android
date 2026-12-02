@@ -224,12 +224,7 @@ class MainActivity : Activity(), Engine.Listener {
         row.addView(bar("End", k(Engine.K_END)))
         row.addView(bar("Ins", k(Engine.K_INS)))
         row.addView(bar("Del", k(Engine.K_DEL)))
-        row.addView(bar("F1-F12") { v ->
-            val m = PopupMenu(this, v)
-            for (i in 1..12) m.menu.add(0, i, i, "F$i")
-            m.setOnMenuItemClickListener { term.key(Engine.K_F1 + it.itemId - 1, 0); true }
-            m.show()
-        })
+        row.addView(bar("Commands") { showCommands(it) })
         val sv = HorizontalScrollView(this)
         sv.isHorizontalScrollBarEnabled = false
         sv.addView(row)
@@ -308,6 +303,33 @@ class MainActivity : Activity(), Engine.Listener {
 
     private fun alt(ch: Char) = engine.sendKey(0, ch.code, Engine.F_ALT)
 
+    /** The commands that are F-keys on a computer, with names, for a phone that has no F-keys. */
+    private fun showCommands(anchor: View) {
+        val m = PopupMenu(this, anchor)
+        val items = listOf(
+            "Help (F1)" to { engine.sendKey(Engine.K_F1, 0, 0) },
+            "Settings (F2)" to { engine.sendKey(Engine.K_F1 + 1, 0, 0) },
+            "ANSI palette (F3)" to { engine.sendKey(Engine.K_F1 + 2, 0, 0) },
+            "Color theme (F4)" to { engine.sendKey(Engine.K_F1 + 3, 0, 0) },
+            "Quick connect (Alt+Q)" to { alt('q') },
+            "Import a list (F7)" to { engine.sendKey(Engine.K_F1 + 6, 0, 0) },
+            "Check for updates (F9)" to { engine.sendKey(Engine.K_F1 + 8, 0, 0) },
+            "Quit (F10)" to { engine.sendKey(Engine.K_F1 + 9, 0, 0) },
+            "Send a function key (F1-F12)..." to { showFunctionKeys(anchor) }
+        )
+        items.forEachIndexed { i, p -> m.menu.add(0, i, i, p.first) }
+        m.setOnMenuItemClickListener { items[it.itemId].second(); true }
+        m.show()
+    }
+
+    /** Raw F1-F12 for the BBS you are connected to (door games and editors use them). */
+    private fun showFunctionKeys(anchor: View) {
+        val m = PopupMenu(this, anchor)
+        for (i in 1..12) m.menu.add(0, i, i, "F$i")
+        m.setOnMenuItemClickListener { term.key(Engine.K_F1 + it.itemId - 1, 0); true }
+        m.show()
+    }
+
     private fun showMenu(anchor: View) {
         val m = PopupMenu(this, anchor)
         val items = listOf(
@@ -327,7 +349,7 @@ class MainActivity : Activity(), Engine.Listener {
             "Full screen: ${onOff("fullscreen", true)}" to { toggleSetting("fullscreen", true) },
             "Stretch to fill the screen: ${onOff("stretch", false)}" to { toggleSetting("stretch", false) },
             "Key bar: ${onOff("keybar", true)}" to { toggleSetting("keybar", true) },
-            "Help (F1)" to { engine.sendKey(Engine.K_F1, 0, 0) }
+            "Commands (help, settings, updates, quit)..." to { showCommands(anchor) }
         )
         items.forEachIndexed { i, p -> m.menu.add(0, i, i, p.first) }
         m.setOnMenuItemClickListener { items[it.itemId].second(); true }
