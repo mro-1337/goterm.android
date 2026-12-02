@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.19.2 (2026-12-02)
+- **Test pattern moved.** F6 is gone from the dialing directory (it was labeled "Local shell" but only shows the color and
+  sound test). It is now Settings > *Test settings (color and sound test)...*.
+- **Update works from a protected folder.** If goterm.exe sits somewhere a normal user cannot write (the root of
+  C:\, Program Files), the update now asks Windows for administrator permission (the UAC prompt) and swaps the
+  file itself. The new file is checked (SHA-256) before the administrator step installs it. Declining the prompt
+  leaves the old version in place. Updates in a normal folder need no prompt.
+
 ## 1.19.1 (2026-12-02)
 - **Select, copy and paste always work.** BBS mouse reporting is now off by default (existing installs are switched
   too), so dragging to select text or clicking never sends mouse codes or "Enter" to the BBS. Alt+M turns BBS mouse

@@ -198,6 +198,13 @@ func extractBinary(zipData []byte, name, goos string) ([]byte, error) {
 func replaceExe(exe string, data []byte) error {
 	nw := exe + ".new"
 	if err := os.WriteFile(nw, data, 0o755); err != nil {
+		if runtime.GOOS == "windows" && os.IsPermission(err) {
+			tmp := filepath.Join(os.TempDir(), fmt.Sprintf("goterm-update-%d.exe", os.Getpid()))
+			if werr := os.WriteFile(tmp, data, 0o755); werr != nil {
+				return werr
+			}
+			return elevatedReplace(exe, tmp)
+		}
 		return fmt.Errorf("Cannot write next to the program (%v). Is the folder write-protected?", err)
 	}
 	old := exe + ".old"

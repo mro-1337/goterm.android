@@ -11,6 +11,9 @@ import (
 func init() { runtime.LockOSThread() }
 
 func main() {
+	if len(os.Args) == 5 && os.Args[1] == "--apply-update" {
+		os.Exit(applyUpdateMain(os.Args[2], os.Args[3], os.Args[4]))
+	}
 	sa := parseStartArgs(os.Args[1:])
 	if sa.Bad {
 		fmt.Fprintln(os.Stderr, "usage: goterm [-mode 80x25] [-term TYPE] [-user NAME] [host[:port] | host port | ssh://user@host | rlogin://host | entry-name]")

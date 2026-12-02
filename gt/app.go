@@ -723,7 +723,6 @@ func (a *App) showHelp() {
 		{"F9", "Check GitHub for a new GoTerm and update"},
 		{"F7", "Import a syncterm.lst / goterm.lst file"},
 		{"Alt+Q  or  F5", "Quick connect (type an address and port)"},
-		{"F6", "Local test pattern"},
 		{"F2", "Settings (color palette is in there too)"},
 		{"F3  /  F4", "ANSI palette  /  color schemes"},
 		{"Q  or F10", "Quit"},
@@ -924,6 +923,13 @@ func (a *App) settings() {
 		buttonField("Updates...", func(a *App) { a.updateSettings() }),
 		buttonField("Color palette...", func(a *App) { a.push(&PaletteModal{}) }),
 		buttonField("Themes & borders...", func(a *App) { a.colorMenu() }),
+		buttonField("Test settings (color and sound test)...", func(a *App) {
+			if a.sess != nil {
+				a.message("Test settings", "Disconnect first; the test runs from the dialing directory.")
+				return
+			}
+			a.startLocal()
+		}),
 	}
 	a.settingsForm("Settings", []*Field{dl, term, mode, dsort, snd, bell, modem, mvol, ripf, ac, nomouse, pgs}, more, apply)
 }
