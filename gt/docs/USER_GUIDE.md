@@ -1,4 +1,4 @@
-# GoTerm 1.19.0 - User Guide
+# GoTerm 1.19.1 - User Guide
 
 GoTerm is a Windows telnet/BBS terminal modelled on SyncTERM. Run `goterm.exe`; no installation is needed.
 Settings are stored in `%APPDATA%\GoTerm\config.json`.
@@ -209,9 +209,9 @@ file, and **S** switches the sort between name and last call. The permanent choi
 ## Selecting and copying text
 
 Drag with the mouse to select; the text is copied when you release (Settings > "Copy selection on release").
-If a BBS has switched on its own mouse support, a plain drag is sent to the BBS instead: hold **Shift** while
-dragging, or press **Alt+M** to turn BBS mouse off for that call. Settings > "Ignore BBS mouse requests" makes
-this permanent.
+Since 1.19.1 selecting, copying and pasting always work: BBS mouse support is ignored by default, so a drag or a
+click never reaches the BBS. To let a BBS use the mouse (clickable menus) press **Alt+M** for that call, or untick
+Settings > "Ignore BBS mouse (select/copy/paste)". While a BBS has the mouse, hold **Shift** to select.
 
 
 ## Uploading text and ANSI screens (ASCII and Raw)
