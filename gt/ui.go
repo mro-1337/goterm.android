@@ -491,6 +491,7 @@ type FormModal struct {
 	OnCancel   func(a *App)
 
 	ix, iy, iw, lw int // layout from the last Draw (for the mouse)
+	off, vis       int // first visible field and how many fit
 }
 
 func (m *FormModal) Draw(c *Canvas) {
@@ -498,11 +499,28 @@ func (m *FormModal) Draw(c *Canvas) {
 	if w == 0 {
 		w = 66
 	}
-	h := len(m.Fields) + 4
+	extra := 4
 	if m.Help != "" {
-		h++
+		extra++
 	}
-	ix, iy, iw, _ := c.centered(w, h, m.Title, rFrame)
+	vis := len(m.Fields)
+	if max := c.H() - 1 - extra; vis > max {
+		vis = maxInt(max, 3)
+	}
+	m.vis = vis
+	if m.Sel < m.off {
+		m.off = m.Sel
+	}
+	if m.Sel >= m.off+vis {
+		m.off = m.Sel - vis + 1
+	}
+	if m.off > len(m.Fields)-vis {
+		m.off = len(m.Fields) - vis
+	}
+	if m.off < 0 {
+		m.off = 0
+	}
+	ix, iy, iw, _ := c.centered(w, vis+extra, m.Title, rFrame)
 	lw := 0
 	for _, f := range m.Fields {
 		if f.Kind != fLabel && f.Kind != fButton && len(f.Label) > lw {
@@ -510,9 +528,22 @@ func (m *FormModal) Draw(c *Canvas) {
 		}
 	}
 	lw += 4
+	mb := 0
+	for _, f := range m.Fields {
+		if f.Kind == fButton && len(f.Label)+4 > mb {
+			mb = len(f.Label) + 4
+		}
+	}
+	bx0 := ix + lw
+	if bx0+mb > ix+iw {
+		bx0 = maxInt(ix+iw-mb, ix)
+	}
 	m.ix, m.iy, m.iw, m.lw = ix, iy, iw, lw
 	for i, f := range m.Fields {
-		y := iy + 1 + i
+		if i < m.off || i >= m.off+vis {
+			continue
+		}
+		y := iy + 1 + i - m.off
 		lrole := rText
 		if i == m.Sel {
 			lrole = rHilite
@@ -523,7 +554,8 @@ func (m *FormModal) Draw(c *Canvas) {
 			if i == m.Sel {
 				role = rSelect
 			}
-			c.str(ix+lw, y, "[ "+f.Label+" ]", role)
+			txt := "[ " + f.Label + " ]"
+			c.str(bx0, y, txt, role)
 			continue
 		case fLabel:
 			c.str(ix, y, f.Label, rHilite)
@@ -576,9 +608,15 @@ func (m *FormModal) Draw(c *Canvas) {
 			c.strClip(ix+lw, y, fw, s, role)
 		}
 	}
-	hy := iy + len(m.Fields) + 1
+	hy := iy + vis + 1
 	if m.Help != "" {
 		c.strClip(ix, hy, iw, m.Help, rText)
+	}
+	if m.off > 0 {
+		c.put(ix+iw-1, iy+1, 0x1E, rHilite)
+	}
+	if m.off+vis < len(m.Fields) {
+		c.put(ix+iw-1, iy+vis, 0x1F, rHilite)
 	}
 }
 
@@ -732,8 +770,8 @@ func (m *FormModal) Mouse(a *App, ev MouseEvent) {
 	if ev.Button != 0 {
 		return
 	}
-	i := ev.Y - m.iy - 1
-	if i < 0 || i >= len(m.Fields) || ev.X < m.ix-1 || ev.X > m.ix+m.iw {
+	i := ev.Y - m.iy - 1 + m.off
+	if i < m.off || i >= m.off+m.vis || i >= len(m.Fields) || ev.X < m.ix-1 || ev.X > m.ix+m.iw {
 		return
 	}
 	f := m.Fields[i]

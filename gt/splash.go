@@ -40,7 +40,7 @@ func segDist(px, py, ax, ay, bx, by float64) float64 {
 	return math.Hypot(px-(ax+t*dx), py-(ay+t*dy))
 }
 
-// logoSample returns the colour at a point of the 500x130 logo space.
+// logoSample returns the color at a point of the 500x130 logo space.
 // emit marks light-emitting parts (they get a glow).
 func logoSample(ux, uy float64) (r, g, b, a float64, emit bool) {
 	const gr, gg, gb = 0x2d / 255.0, 0xff / 255.0, 0x6e / 255.0

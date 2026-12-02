@@ -265,17 +265,29 @@ type DirModal struct {
 	Searching bool
 }
 
+// dirGroups is the command reference under the list: three columns, each a
+// set of titled groups of {key, what it does}.
+var dirGroups = [3][]string{
+	{"CALL", "Enter|Dial entry", "Alt+Q|Quick connect", "F6|Local shell", "FIND", "/|Find (type)", "S|Sort order"},
+	{"DIRECTORY", "Ins/A|Add entry", "E|Edit entry", "C|Copy entry", "Del|Remove entry", "D|Remove dupes", "U|Import a list"},
+	{"PROGRAM", "F1|Help, all keys", "F4|Color theme", "F10|Quit", "F2|Settings"},
+}
+
+const dirPanelRows = 7
+
 func (m *DirModal) Draw(c *Canvas) {
 	a := theApp
 	c.fill(0, 0, c.W(), c.H(), c.Border[8], rBackdrop)
 	title := "GoTerm " + Version + " - Dialing Directory"
-	w, h := c.W()-6, c.H()-4
+	w, h := c.W()-4, c.H()-1
 	if w > 100 {
 		w = 100
 	}
-	ix, iy, iw, ih := c.window((c.W()-w)/2, 1, w, h, title, rFrame)
+	ix, iy, iw, ih := c.window((c.W()-w)/2, 0, w, h, title, rFrame)
+	panel := ih >= dirPanelRows+11 // enough room for the command panel
 	nameW, portW, typeW, modeW := 26, 5, 6, 7
-	hostW := iw - nameW - portW - typeW - modeW - 4
+	listW := iw - 2 // last column holds the scroll arrows
+	hostW := listW - nameW - portW - typeW - modeW - 4
 	if hostW < 10 {
 		hostW = 10
 	}
@@ -285,6 +297,12 @@ func (m *DirModal) Draw(c *Canvas) {
 		c.put(ix+x, iy+1, c.Border[1], rFrame)
 	}
 	listH := ih - 5
+	if panel {
+		listH = ih - 4 - dirPanelRows
+	}
+	if listH < 1 {
+		listH = 1
+	}
 	m.rect = [4]int{ix, iy + 2, iw, listH}
 	vis := m.visible(a)
 	n := len(vis)
@@ -314,35 +332,69 @@ func (m *DirModal) Draw(c *Canvas) {
 		}
 		c.fill(ix-1, iy+2+i, iw+2, 1, ' ', role)
 		line := fmt.Sprintf("%-*s %-*s %*d %-6s %-7s", nameW, trunc(e.Name, nameW), hostW, trunc(e.Host, hostW), portW, e.Port, e.Conn, e.Mode)
-		c.strClip(ix, iy+2+i, iw, line, role)
+		c.strClip(ix, iy+2+i, listW, line, role)
+		if i == 0 && m.Top > 0 {
+			c.put(ix+iw-1, iy+2+i, 0x1E, role)
+		}
+		if i == listH-1 && m.Top+listH < n {
+			c.put(ix+iw-1, iy+2+i, 0x1F, role)
+		}
 	}
 	if n == 0 {
 		if m.Filter != "" {
-			c.strClip(ix, iy+3, iw, "No entries match \""+m.Filter+"\".  Backspace edits the search, Esc clears it.", rText)
+			c.strClip(ix, iy+3, iw, "No entries match \""+m.Filter+"\".  Backspace edits, Esc clears.", rText)
 		} else {
-			c.strClip(ix, iy+3, iw, "The directory is empty.  Press INS to add an entry.", rText)
+			c.strClip(ix, iy+3, iw, "The directory is empty.  Press Ins to add an entry,", rText)
+			c.strClip(ix, iy+4, iw, "or U to import a list from the web (F7 for a file).", rText)
 		}
 	}
 	for x := 0; x < iw; x++ {
-		c.put(ix+x, iy+ih-3, c.Border[1], rFrame)
+		c.put(ix+x, iy+2+listH, c.Border[1], rFrame)
 	}
+	cnt := fmt.Sprintf(" %d of %d ", n, len(a.cfg.Entries))
 	if n > 0 && pos >= 0 {
 		e := a.cfg.Entries[m.Sel]
 		last := "never"
 		if e.Last != "" {
 			last = e.Last
 		}
-		c.strClip(ix, iy+ih-2, iw, fmt.Sprintf("Last called: %s  (%d calls)  Term: %s", last, e.Count, orStr(e.Term, a.cfg.Term)), rText)
-		c.strClip(ix, iy+ih-1, iw, e.Notes, rText)
+		info := fmt.Sprintf("Last called: %s  (%d calls)  Term: %s", last, e.Count, orStr(e.Term, a.cfg.Term))
+		if panel {
+			c.strClip(ix, iy+ih-1, iw, info, rText)
+		} else {
+			c.strClip(ix, iy+3+listH, iw-len(cnt)-1, info, rText)
+			if e.Notes != "" {
+				c.strClip(ix, iy+4+listH, iw, e.Notes, rText)
+			}
+		}
 	}
+	if panel {
+		c.str(ix+iw-len(cnt)-1, iy+2+listH, cnt, rText)
+		ry := iy + 2 + listH
+		col := iw / 3
+		for j, g := range dirGroups {
+			x := ix + j*col
+			for i, it := range g {
+				y := ry + 1 + i
+				k, d, ok := strings.Cut(it, "|")
+				if !ok {
+					c.strClip(x, y, col-1, it, rTitle)
+					continue
+				}
+				c.strClip(x, y, 6, k, rHilite)
+				c.strClip(x+6, y, col-7, d, rText)
+			}
+		}
+	} else {
+		c.str(ix+iw-len(cnt), iy+3+listH, cnt, rText)
+	}
+	c.fill(0, c.H()-1, c.W(), 1, ' ', rStatus)
 	if m.Searching {
-		c.fill(0, c.H()-1, c.W(), 1, ' ', rStatus)
 		msg := fmt.Sprintf("Search: %s_   %d of %d   Enter Dial  Up/Down Move  Esc Clear", m.Filter, n, len(a.cfg.Entries))
 		c.strClip(1, c.H()-1, c.W()-2, msg, rStatus)
 		return
 	}
-	c.fill(0, c.H()-1, c.W(), 1, ' ', rStatus)
-	c.strClip(1, c.H()-1, c.W()-2, "Enter Dial  / Find  Ins Add  E Edit  Del Remove  S Sort  D Dups  U Web  F1 Help  F2 Setup", rStatus)
+	c.strClip(1, c.H()-1, c.W()-2, "F1 Help  Enter Dial  Ins Add  E Edit  / Find  F10 Quit  F2 Settings", rStatus)
 }
 
 func orStr(a, b string) string {

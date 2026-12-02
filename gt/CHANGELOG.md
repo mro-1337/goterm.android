@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.18.1 (2026-12-02)
+- **New dialing directory layout.** The list is shorter and a *Commands* panel under it lists every key, grouped
+  (Call, Find, Directory, Program) with a plain description. The status bar now only shows the essentials:
+  F1 Help, Enter Dial, Ins Add, E Edit, / Find, F10 Quit, F2 Settings.
+- **Nothing bleeds off the screen.** Dialogs are kept inside the window; long forms (Settings) scroll with arrows
+  and buttons line up inside the frame.
+- **Settings** now has *Color palette...* directly (and *Themes & borders...*).
+- **Import a list** asks first: syncterm.bbsdev.net, ipingthereforeiam.com, any web address, or a file.
+- **Midnight Cyan** is the default theme for new installs.
+- The three sample BBSes that came with a new install are gone (removed from existing directories too).
+- PgUp/PgDn scrolling the scrollback is the Settings check box *PgUp/PgDn scroll the scrollback* (Shift+PgUp always works).
+- Spelling: "color" everywhere.
+
+## 1.18.0 (2026-12-01)
+- **RIPscrip graphics.** GoTerm can now show RIP pictures, menus and buttons, ported from SyncTERM's engine.
+  Off by default: Settings > *RIPscrip graphics (next call)* (1.54 or 3.0). Answers the host's `ESC [ !` query,
+  draws lines, shapes, fills, patterns, the EGA palette, the bitmap and stroke fonts, viewports and text windows,
+  and handles mouse regions and buttons (click or hot key). Icons (.ICN), text variables, scene files and the
+  RIPscrip 2/3 polygon-Bezier commands are not done yet. See the User Guide.
+
 ## 1.17.2 (2026-12-01)
 - **Fix: "failed to verify certificate: x509: certificate signed by unknown authority" when importing a directory
   from the web (seen on Android).** GoTerm now also reads the phone's own certificate folders, and if the
@@ -212,7 +232,7 @@
 - Builds for four platforms: Windows 64-bit and 32-bit, Linux 64-bit and 32-bit. The 32-bit Windows build has the
   icon too. (The 32-bit Windows build could not be run here; it needs Windows 10 or newer.)
 - New **goterm-cli** for Linux (64/32-bit): the full application - dialing directory, menus, themes, scrollback,
-  ZMODEM/XMODEM/YMODEM, telnet/SSH/RLogin - drawn in a terminal with ANSI escape codes (24-bit or 256 colours),
+  ZMODEM/XMODEM/YMODEM, telnet/SSH/RLogin - drawn in a terminal with ANSI escape codes (24-bit or 256 colors),
   mouse and bracketed paste. `goterm-cli [-mode 80x25] [-256] [target]`; Alt+Z or Ctrl+] opens the online menu.
 - build.sh builds all targets into dist/.
 

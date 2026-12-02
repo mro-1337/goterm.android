@@ -64,6 +64,11 @@ type Parser struct {
 	MousePix     bool // DECSET 1016: SGR with pixel coordinates
 	BracketPaste bool // DECSET 2004
 
+	// RIPVer enables RIPscrip graphics: 0 off, 1 = RIPscrip 1.54, 3 = RIPscrip 3.0.
+	RIPVer    int
+	rip       *ripState
+	ripBypass bool
+
 	mus MusicState
 
 	st       int
@@ -100,13 +105,18 @@ func (p *Parser) Reset() {
 // returns early (consumed < len(data)) if a foreground music string asks
 // the caller to wait (WaitMs > 0).
 func (p *Parser) Feed(data []byte) int {
+	n := len(data)
 	for i, b := range data {
 		p.feedByte(b)
 		if p.WaitMs > 0 || p.WaitCh > 0 {
-			return i + 1
+			n = i + 1
+			break
 		}
 	}
-	return len(data)
+	if p.rip != nil && p.rip.active {
+		p.rip.blit(p.S)
+	}
+	return n
 }
 
 func (p *Parser) reply(s string) {
@@ -116,6 +126,19 @@ func (p *Parser) reply(s string) {
 }
 
 func (p *Parser) feedByte(b byte) {
+	if p.RIPVer != 0 && !p.ripBypass {
+		if p.rip == nil {
+			p.rip = newRip(p.RIPVer)
+			p.rip.initDraw()
+		}
+		if p.st == stGround || p.rip.active {
+			if p.rip.feed(p, b) {
+				return
+			}
+		} else {
+			p.rip.prev = b
+		}
+	}
 	switch p.st {
 	case stGround:
 		p.ground(b)
@@ -299,6 +322,8 @@ func (p *Parser) csiByte(b byte) {
 		if len(p.params) > 512 {
 			p.st = stGround
 		}
+	case b == '!' && p.RIPVer != 0 && len(p.inter) == 0 && p.ripQuery():
+		p.st = stGround
 	case b >= 0x20 && b <= 0x2F:
 		p.inter = append(p.inter, b)
 	case b >= 0x40 && b <= 0x7E:

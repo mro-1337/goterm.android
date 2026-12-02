@@ -355,6 +355,7 @@ func TestAppZmodemUpload(t *testing.T) {
 func TestThemesAndBorders(t *testing.T) {
 	setupPlat()
 	cfg := newDefaultConfig()
+	cfg.Theme, cfg.Roles = "SyncTERM Blue", defaultRoles()
 	a := NewApp(cfg)
 	pal0 := cfg.Palette
 	key(a, KeyF4)

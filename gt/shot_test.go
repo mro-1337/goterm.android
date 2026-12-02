@@ -26,6 +26,11 @@ func TestShots(t *testing.T) {
 	}
 	a := NewApp(newDefaultConfig())
 	theApp = a
+	shotPNG(t, a, "/tmp/s00.png")
+	for i, n := range []string{"ZENAS PRIME", "ZENBBS", "ZENOLAB", "ZEROSHOCK BBS", "ZOMBIE ZONE", "ZOOMBRAU", "ZOT TWGS", "ALPHA", "BETA", "GAMMA", "DELTA"} {
+		a.cfg.Entries = append(a.cfg.Entries, DialEntry{Name: n, Host: "bbs.example.net", Port: 2300 + i, Conn: "telnet", Mode: "80x25"})
+	}
+	shotPNG(t, a, "/tmp/s0.png")
 	a.settings()
 	shotPNG(t, a, "/tmp/s1.png")
 	a.modals = []Modal{a.dir}
@@ -33,8 +38,7 @@ func TestShots(t *testing.T) {
 	shotPNG(t, a, "/tmp/s2.png")
 	a.modals = []Modal{a.dir}
 	a.importURL()
-	plat.Clipboard = func() string { return "https://example.com/some/very/long/path/to/the/bbs/list/directory/syncterm.lst" }
-	a.modals[len(a.modals)-1].Key(a, KeyEvent{Ch: 22, Ctrl: true})
+	plat.Clipboard = func() string { return "https://example.com/x/syncterm.lst" }
 	shotPNG(t, a, "/tmp/s3.png")
 }
 

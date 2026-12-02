@@ -56,7 +56,7 @@ options:
   -mode NAME    screen mode (80x25, 80x28, 80x30, 80x43, 80x50, 80x60, ...)
   -term TYPE    terminal type to announce
   -user NAME    user name (ssh / rlogin)
-  -256          use the 256-colour palette instead of 24-bit colour
+  -256          use the 256-color palette instead of 24-bit color
   -version
 
 Use a terminal at least as large as the BBS screen (80x25 by default).

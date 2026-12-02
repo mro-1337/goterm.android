@@ -165,6 +165,7 @@ type Config struct {
 	NoResize    bool                `json:"noresize"`    // ignore host resize requests
 	ModemSound  bool                `json:"modemsound"`  // Cozmo's Modem sound while connecting (off by default)
 	ModemVol    string              `json:"modemvol"`    // 25%, 50% or 100%
+	RIP         string              `json:"rip"`         // RIPscrip graphics: off, 1.54 or 3.0 (off by default)
 	Themes      []Theme             `json:"themes"`
 	Theme       string              `json:"theme"`
 	UIPalette   [16]RGB             `json:"uipalette"`
@@ -176,16 +177,34 @@ type Config struct {
 func newDefaultConfig() *Config {
 	home, _ := os.UserHomeDir()
 	return &Config{
-		Palette: defaultPalette(), Roles: defaultRoles(), Theme: "SyncTERM Blue", UIPalette: defaultPalette(), Border: borderDouble,
+		Palette: defaultPalette(), Roles: midnightRoles(), Theme: "Midnight Cyan", UIPalette: defaultPalette(), Border: borderDouble,
 		Scale: "fit", Scrollback: 2000, KeepOnClear: true, Sound: true, Bell: true, AutoCopy: true,
 		Term: "ansi-bbs", Mode: "80x25", CacheMaxMB: 500, ModemVol: "50%", CacheClear: true, DirSort: "name", NineDot: false, BlockCur: false,
 		DownDir: filepath.Join(home, "Downloads"),
-		Entries: []DialEntry{
-			{Name: "Synchronet BBS List", Host: "telnet.synchro.net", Port: 23, Conn: "telnet", Mode: "80x25", Notes: "Public directory of BBSes"},
-			{Name: "Level 29 BBS", Host: "bbs.fozztexx.com", Port: 23, Conn: "telnet", Mode: "80x25"},
-			{Name: "Particles BBS", Host: "particlesbbs.dyndns.org", Port: 6400, Conn: "telnet", Mode: "80x25"},
-		},
 	}
+}
+
+// midnightRoles is the default interface color scheme (Midnight Cyan).
+func midnightRoles() [numRoles]RoleColor {
+	for _, t := range builtinThemes {
+		if t.Name == "Midnight Cyan" {
+			return t.Roles
+		}
+	}
+	return defaultRoles()
+}
+
+// oldDefaultEntry reports whether e is one of the three sample entries that
+// early versions put in a new directory.
+func oldDefaultEntry(e DialEntry) bool {
+	switch {
+	case e.Name == "Synchronet BBS List" && e.Host == "telnet.synchro.net":
+	case e.Name == "Level 29 BBS" && e.Host == "bbs.fozztexx.com":
+	case e.Name == "Particles BBS" && e.Host == "particlesbbs.dyndns.org":
+	default:
+		return false
+	}
+	return true
 }
 
 func configPath() string {
@@ -227,6 +246,21 @@ func LoadConfig() *Config {
 			}
 		}
 		c.Ver = 2
+	}
+	if c.Ver < 3 {
+		// 1.18.1: the built-in sample BBSes are gone from the directory.
+		keep := c.Entries[:0]
+		for _, e := range c.Entries {
+			if !oldDefaultEntry(e) {
+				keep = append(keep, e)
+			}
+		}
+		if len(keep) != len(c.Entries) {
+			defer c.Save()
+		}
+		c.Entries = keep
+		c.Ver = 3
+		defer c.Save()
 	}
 	if c.Palette == oldVGA {
 		c.Palette = defaultPalette()

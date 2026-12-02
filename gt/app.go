@@ -134,6 +134,7 @@ func (a *App) newParser(s *Screen, e *DialEntry) *Parser {
 		p.MusicMode = e.Music
 		p.UTF8 = e.UTF8
 	}
+	p.RIPVer = ripVersionOf(a.cfg.RIP)
 	a.applyParserCfg(p, e)
 	return p
 }
@@ -392,6 +393,9 @@ func (a *App) OnKey(ev KeyEvent) {
 	if a.term.SelActive {
 		a.term.SelClear()
 	}
+	if isTyped(ev) && a.parser != nil && a.parser.RIPKey(ev.Ch) {
+		return
+	}
 	b := a.encodeKey(ev)
 	if len(b) > 0 {
 		s.send(b)
@@ -530,6 +534,9 @@ func (a *App) OnMouse(ev MouseEvent) {
 		return
 	}
 	if a.sess == nil {
+		return
+	}
+	if a.parser != nil && !a.sess.local && ev.Button == 0 && (ev.Down || ev.Up) && a.parser.RIPMouse(ev.Down, px, py) {
 		return
 	}
 	if a.hostMouse(ev, px, py, cw, ch) {
@@ -713,8 +720,10 @@ func (a *App) showHelp() {
 		{"D", "Remove duplicate entries"},
 		{"U  or F9", "Import a list from a web address"},
 		{"F7", "Import a syncterm.lst / goterm.lst file"},
-		{"F5  /  F6", "Quick connect  /  local test pattern"},
-		{"F2  /  F3  /  F4", "Settings  /  ANSI palette  /  color schemes"},
+		{"Alt+Q  or  F5", "Quick connect (type an address and port)"},
+		{"F6", "Local test pattern"},
+		{"F2", "Settings (color palette is in there too)"},
+		{"F3  /  F4", "ANSI palette  /  color schemes"},
 		{"Q  or F10", "Quit"},
 		{"#", "WHILE CONNECTED"},
 		{"Alt+Z", "Online menu"},
@@ -870,7 +879,10 @@ func (a *App) settingsForm(title string, fields []*Field, extra []*Field, apply 
 		a.dirty = true
 		return true
 	}
-	m = &FormModal{Title: title, Width: 66, OnSave: save, Help: "F10 = save   Esc = cancel"}
+	m = &FormModal{Title: title, Width: 72, OnSave: save, Help: "F10 = save   Esc = cancel"}
+	if len(fields)+len(extra)+2 > 19 {
+		m.Help, m.Title = "", title+" - F10 save, Esc cancel"
+	}
 	m.Fields = append(m.Fields, fields...)
 	m.Fields = append(m.Fields, extra...)
 	m.Fields = append(m.Fields,
@@ -889,6 +901,7 @@ func (a *App) settings() {
 	bell := boolField("Bell beep", c.Bell)
 	modem := boolField("Cozmo's Modem sound when connecting", c.ModemSound)
 	mvol := choiceField("Cozmo's Modem sound volume", modemVolumes, c.ModemVol)
+	ripf := choiceField("RIPscrip graphics (next call)", ripChoices, ripChoice(c.RIP))
 	ac := boolField("Copy selection on release", c.AutoCopy)
 	fs := boolField("Start fullscreen", c.Fullscreen)
 	nores := boolField("Ignore host resize requests", c.NoResize)
@@ -899,19 +912,19 @@ func (a *App) settings() {
 		c.Sound, c.Bell, c.AutoCopy, c.Fullscreen, c.NoResize = snd.Bool, bell.Bool, ac.Bool, fs.Bool, nores.Bool
 		c.NoHostMouse, c.PgScroll = nomouse.Bool, pgs.Bool
 		c.ModemSound, c.ModemVol = modem.Bool, mvol.Choice()
+		c.RIP = ripf.Choice()
 		a.sortDir()
 		if a.parser != nil && a.sess != nil {
 			a.applyParserCfg(a.parser, &a.sess.entry)
 		}
 	}
 	more := []*Field{
-		{Kind: fLabel, Label: ""},
 		buttonField("Display options...", func(a *App) { a.displaySettings() }),
 		buttonField("Scrollback & audio cache...", func(a *App) { a.cacheSettings() }),
-		buttonField("Colors, themes & borders...", func(a *App) { a.colorMenu() }),
-		{Kind: fLabel, Label: ""},
+		buttonField("Color palette...", func(a *App) { a.push(&PaletteModal{}) }),
+		buttonField("Themes & borders...", func(a *App) { a.colorMenu() }),
 	}
-	a.settingsForm("Settings", []*Field{dl, term, mode, dsort, snd, bell, modem, mvol, ac, fs, nores, nomouse, pgs}, more, apply)
+	a.settingsForm("Settings", []*Field{dl, term, mode, dsort, snd, bell, modem, mvol, ripf, ac, fs, nores, nomouse, pgs}, more, apply)
 }
 
 func (a *App) displaySettings() {
@@ -1001,30 +1014,52 @@ func (a *App) finishImport(ents []DialEntry) {
 	a.message("Import", fmt.Sprintf("Imported %d new entries (%d duplicates skipped).", added, dup))
 }
 
-// importURL asks for a web address and imports the list found there.
+// Well-known public lists offered first by the web import.
+const (
+	listSyncTerm = "http://syncterm.bbsdev.net/syncterm.lst"
+	listIPing    = "https://www.ipingthereforeiam.com/bbs/dir/syncterm.lst"
+)
+
+// importURL offers the two well-known lists, or any address the user types.
 func (a *App) importURL() {
-	a.inputBox("Import from the web", "Address of a syncterm.lst / goterm.lst list:", "https://", 200, func(a *App, s string) {
-		if strings.TrimSpace(s) == "" || strings.TrimSpace(s) == "https://" {
+	items := []string{listSyncTerm, listIPing, "Enter a different web address...", "A list file on this computer..."}
+	a.push(&ListModal{Title: "Import a list - which one?", Items: items, Width: 66, OnPick: func(a *App, i int) {
+		if i < 2 {
+			a.downloadList(items[i])
 			return
 		}
-		a.message("Import", "Downloading ...")
-		go func() {
-			ents, err := FetchLst(s)
-			a.mu.Lock()
-			defer a.mu.Unlock()
-			if len(a.modals) > 0 {
-				if mm, ok := a.modals[len(a.modals)-1].(*MsgModal); ok && mm.Title == "Import" {
-					a.pop()
-				}
+		if i == 3 {
+			a.importLst()
+			return
+		}
+		a.inputBox("Import from the web", "Address of a syncterm.lst / goterm.lst list:", "https://", 200, func(a *App, s string) {
+			if strings.TrimSpace(s) == "" || strings.TrimSpace(s) == "https://" {
+				return
 			}
-			if err != nil {
-				a.errorBox(err.Error())
-			} else {
-				a.finishImport(ents)
+			a.downloadList(s)
+		})
+	}})
+}
+
+// downloadList fetches a list in the background and imports it.
+func (a *App) downloadList(s string) {
+	a.message("Import", "Downloading ...")
+	go func() {
+		ents, err := FetchLst(s)
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if len(a.modals) > 0 {
+			if mm, ok := a.modals[len(a.modals)-1].(*MsgModal); ok && mm.Title == "Import" {
+				a.pop()
 			}
-			a.dirty = true
-		}()
-	})
+		}
+		if err != nil {
+			a.errorBox(err.Error())
+		} else {
+			a.finishImport(ents)
+		}
+		a.dirty = true
+	}()
 }
 
 // removeDups deletes duplicate directory entries (same address, port, type).
