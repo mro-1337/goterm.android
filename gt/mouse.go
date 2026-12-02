@@ -129,7 +129,7 @@ func (p *Parser) mouseReport(ev MouseEvent, col, row, px, py int, held int) []by
 // input. Returns true when the event was consumed. a.mu held.
 func (a *App) hostMouse(ev MouseEvent, px, py, cw, ch int) bool {
 	s, p := a.sess, a.parser
-	if s == nil || p == nil || s.local || s.noHostMouse || a.cfg.NoHostMouse || p.MouseMode == 0 || ev.Shift || a.term.ViewOffset > 0 {
+	if s == nil || p == nil || s.local || s.noHostMouse || (a.cfg.NoHostMouse && !s.hostMouseOn) || p.MouseMode == 0 || ev.Shift || a.term.ViewOffset > 0 {
 		return false
 	}
 	if len(a.modals) > 0 {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.19.1 (2026-12-02)
+- **Select, copy and paste always work.** BBS mouse reporting is now off by default (existing installs are switched
+  too), so dragging to select text or clicking never sends mouse codes or "Enter" to the BBS. Alt+M turns BBS mouse
+  on for one call; Settings > "Ignore BBS mouse (select/copy/paste)" changes the default.
+
 ## 1.19.0 (2026-12-02)
 - **Update from inside GoTerm.** It checks GitHub for a newer release at start-up (Settings > Updates... turns
   this off) and on **F9**. *Update* downloads the zip for your system (verified HTTPS), checks the program, replaces

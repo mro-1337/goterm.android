@@ -28,6 +28,7 @@ type Session struct {
 	dialing     bool
 	local       bool
 	noHostMouse bool // BBS mouse reporting switched off for this call
+	hostMouseOn bool // BBS mouse switched on for this call (overrides the setting)
 	noReply     bool // upload in progress: do not answer terminal queries
 	busy        bool
 

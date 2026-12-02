@@ -69,7 +69,9 @@ func TestMouseReports(t *testing.T) {
 
 func TestMouseEndToEnd(t *testing.T) {
 	setupPlat()
-	a := NewApp(newDefaultConfig())
+	cfg0 := newDefaultConfig()
+	cfg0.NoHostMouse = false // the BBS mouse is opt-in since 1.19.1
+	a := NewApp(cfg0)
 	var mu sync.Mutex
 	var got []byte
 	h, p := fakeBBS(t, func(c net.Conn) {
@@ -150,5 +152,21 @@ func TestLocalSelectCopy(t *testing.T) {
 	a.OnMouse(MouseEvent{X: 10*cw + 1, Y: 2*ch + 1, Button: 0, Up: true})
 	if clip == "" {
 		t.Fatal("selection blocked with BBS mouse off")
+	}
+}
+
+// By default a BBS that asks for the mouse must not get clicks or drags: the
+// mouse stays free for selecting, copying and pasting.
+func TestHostMouseOffByDefault(t *testing.T) {
+	a := NewApp(newDefaultConfig())
+	if !a.cfg.NoHostMouse {
+		t.Fatal("BBS mouse should be ignored by default")
+	}
+	a.startLocal()
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.parser.MouseMode = 1000
+	if a.hostMouse(MouseEvent{X: 3, Y: 3, Down: true, Button: 0}, 24, 48, 8, 16) {
+		t.Fatal("click was sent to the BBS")
 	}
 }

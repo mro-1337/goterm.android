@@ -179,7 +179,7 @@ type Config struct {
 func newDefaultConfig() *Config {
 	home, _ := os.UserHomeDir()
 	return &Config{
-		Palette: defaultPalette(), Roles: midnightRoles(), Theme: "Midnight Cyan", UIPalette: defaultPalette(), Border: borderDouble,
+		Palette: defaultPalette(), Roles: midnightRoles(), Theme: "Midnight Cyan", NoHostMouse: true, UIPalette: defaultPalette(), Border: borderDouble,
 		Scale: "fit", Scrollback: 2000, KeepOnClear: true, Sound: true, Bell: true, AutoCopy: true,
 		Term: "ansi-bbs", Mode: "80x25", CacheMaxMB: 500, ModemVol: "50%", CacheClear: true, DirSort: "name", NineDot: false, BlockCur: false,
 		DownDir: filepath.Join(home, "Downloads"),
@@ -262,6 +262,13 @@ func LoadConfig() *Config {
 		}
 		c.Entries = keep
 		c.Ver = 3
+		defer c.Save()
+	}
+	if c.Ver < 4 {
+		// 1.19.1: selecting, copying and pasting must always work, so BBS mouse
+		// reporting is off unless the user switches it on (Settings, Alt+M).
+		c.NoHostMouse = true
+		c.Ver = 4
 		defer c.Save()
 	}
 	if c.Palette == oldVGA {

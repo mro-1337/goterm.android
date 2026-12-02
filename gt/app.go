@@ -575,7 +575,8 @@ func (a *App) toggleHostMouse() {
 	if a.sess == nil {
 		return
 	}
-	a.sess.noHostMouse = !a.sess.noHostMouse
+	off := a.sess.noHostMouse || (a.cfg.NoHostMouse && !a.sess.hostMouseOn)
+	a.sess.noHostMouse, a.sess.hostMouseOn = !off, off
 	if a.sess.noHostMouse {
 		a.message("Mouse", "BBS mouse is OFF for this call: drag to select text.")
 	} else {
@@ -904,7 +905,7 @@ func (a *App) settings() {
 	mvol := choiceField("Cozmo's Modem sound volume", modemVolumes, c.ModemVol)
 	ripf := choiceField("RIPscrip graphics (next call)", ripChoices, ripChoice(c.RIP))
 	ac := boolField("Copy selection on release", c.AutoCopy)
-	nomouse := boolField("Ignore BBS mouse requests", c.NoHostMouse)
+	nomouse := boolField("Ignore BBS mouse (select/copy/paste)", c.NoHostMouse)
 	pgs := boolField("PgUp/PgDn scroll the scrollback", c.PgScroll)
 	apply := func() {
 		c.DownDir, c.Term, c.Mode, c.DirSort = dl.Text, term.Choice(), mode.Choice(), dsort.Choice()
