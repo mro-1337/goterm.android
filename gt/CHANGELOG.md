@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.19.3 (2026-12-02)
+- **F-keys are in order** in the dialing directory legend and Help: F1, F2, F4, F9, F10.
+- **Click or tap any command in the legend** under the dialing list and it runs, same as pressing its key.
+- **Android has no F-keys, so it gets named commands.** The key bar's *Commands* button (and Menu > *Commands...*)
+  lists Help, Settings, ANSI palette, Color theme, Quick connect, Import a list, Check for updates and Quit.
+  Raw F1-F12 for the BBS are under *Send a function key...*. The legend rows are tappable too.
+
 ## 1.19.2 (2026-12-02)
 - **Test pattern moved.** F6 is gone from the dialing directory (it was labeled "Local shell" but only shows the color and
   sound test). It is now Settings > *Test settings (color and sound test)...*.

@@ -263,6 +263,40 @@ type DirModal struct {
 	lastClk   time.Time
 	Filter    string
 	Searching bool
+	hits      []legendHit // clickable command legend (filled by Draw)
+}
+
+// legendHit is one command in the legend: a click on it acts like its key.
+type legendHit struct {
+	x, y, w int
+	key     string
+}
+
+// legendKey turns a legend key name into the key event it stands for.
+func legendKey(k string) (KeyEvent, bool) {
+	switch k {
+	case "Enter":
+		return KeyEvent{Key: KeyEnter}, true
+	case "Ins/A":
+		return KeyEvent{Key: KeyIns}, true
+	case "Del":
+		return KeyEvent{Key: KeyDel}, true
+	case "F1":
+		return KeyEvent{Key: KeyF1}, true
+	case "F2":
+		return KeyEvent{Key: KeyF2}, true
+	case "F4":
+		return KeyEvent{Key: KeyF4}, true
+	case "F9":
+		return KeyEvent{Key: KeyF9}, true
+	case "F10":
+		return KeyEvent{Key: KeyF10}, true
+	case "/":
+		return KeyEvent{Ch: '/'}, true
+	case "E", "C", "D", "U", "S":
+		return KeyEvent{Ch: rune(k[0])}, true
+	}
+	return KeyEvent{}, false
 }
 
 // dirGroups is the command reference under the list: three columns, each a
@@ -270,7 +304,7 @@ type DirModal struct {
 var dirGroups = [3][]string{
 	{"CALL", "Enter|Dial entry", "Alt+Q|Quick connect", "FIND", "/|Find (type)", "S|Sort order"},
 	{"DIRECTORY", "Ins/A|Add entry", "E|Edit entry", "C|Copy entry", "Del|Remove entry", "D|Remove dupes", "U|Import a list"},
-	{"PROGRAM", "F1|Help, all keys", "F4|Color theme", "F9|Updates", "F10|Quit", "F2|Settings"},
+	{"PROGRAM", "F1|Help, all keys", "F2|Settings", "F4|Color theme", "F9|Updates", "F10|Quit"},
 }
 
 const dirPanelRows = 7
@@ -368,6 +402,7 @@ func (m *DirModal) Draw(c *Canvas) {
 			}
 		}
 	}
+	m.hits = m.hits[:0]
 	if panel {
 		c.str(ix+iw-len(cnt)-1, iy+2+listH, cnt, rText)
 		ry := iy + 2 + listH
@@ -383,6 +418,7 @@ func (m *DirModal) Draw(c *Canvas) {
 				}
 				c.strClip(x, y, 6, k, rHilite)
 				c.strClip(x+6, y, col-7, d, rText)
+				m.hits = append(m.hits, legendHit{x, y, col - 1, k})
 			}
 		}
 	} else {
@@ -603,6 +639,16 @@ func (m *DirModal) Mouse(a *App, ev MouseEvent) {
 		return
 	}
 	if ev.Down && ev.Button == 0 {
+		for _, h := range m.hits {
+			if ev.Y == h.y && ev.X >= h.x && ev.X < h.x+h.w {
+				if h.key == "Alt+Q" {
+					a.quickConnect()
+				} else if kev, ok := legendKey(h.key); ok {
+					m.Key(a, kev)
+				}
+				return
+			}
+		}
 		r := m.rect
 		if ev.X >= r[0]-1 && ev.X < r[0]+r[2]+1 && ev.Y >= r[1] && ev.Y < r[1]+r[3] {
 			vi := m.Top + ev.Y - r[1]
