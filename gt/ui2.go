@@ -270,7 +270,7 @@ type DirModal struct {
 var dirGroups = [3][]string{
 	{"CALL", "Enter|Dial entry", "Alt+Q|Quick connect", "F6|Local shell", "FIND", "/|Find (type)", "S|Sort order"},
 	{"DIRECTORY", "Ins/A|Add entry", "E|Edit entry", "C|Copy entry", "Del|Remove entry", "D|Remove dupes", "U|Import a list"},
-	{"PROGRAM", "F1|Help, all keys", "F4|Color theme", "F10|Quit", "F2|Settings"},
+	{"PROGRAM", "F1|Help, all keys", "F4|Color theme", "F9|Updates", "F10|Quit", "F2|Settings"},
 }
 
 const dirPanelRows = 7
@@ -558,7 +558,7 @@ func (m *DirModal) Key(a *App, ev KeyEvent) {
 	case KeyF7:
 		a.importLst()
 	case KeyF9:
-		a.importURL()
+		a.checkUpdate(true)
 	case KeyF10, KeyEsc:
 		a.confirm("Quit", "Exit GoTerm?", func(a *App) { a.quit() })
 	default:

@@ -718,7 +718,8 @@ func (a *App) showHelp() {
 		{"/  or F8  or Ctrl+F", "Search name, address, notes, type"},
 		{"S", "Sort by name / by last call"},
 		{"D", "Remove duplicate entries"},
-		{"U  or F9", "Import a list from a web address"},
+		{"U", "Import a list (web address or file)"},
+		{"F9", "Check GitHub for a new GoTerm and update"},
 		{"F7", "Import a syncterm.lst / goterm.lst file"},
 		{"Alt+Q  or  F5", "Quick connect (type an address and port)"},
 		{"F6", "Local test pattern"},
@@ -903,13 +904,11 @@ func (a *App) settings() {
 	mvol := choiceField("Cozmo's Modem sound volume", modemVolumes, c.ModemVol)
 	ripf := choiceField("RIPscrip graphics (next call)", ripChoices, ripChoice(c.RIP))
 	ac := boolField("Copy selection on release", c.AutoCopy)
-	fs := boolField("Start fullscreen", c.Fullscreen)
-	nores := boolField("Ignore host resize requests", c.NoResize)
 	nomouse := boolField("Ignore BBS mouse requests", c.NoHostMouse)
 	pgs := boolField("PgUp/PgDn scroll the scrollback", c.PgScroll)
 	apply := func() {
 		c.DownDir, c.Term, c.Mode, c.DirSort = dl.Text, term.Choice(), mode.Choice(), dsort.Choice()
-		c.Sound, c.Bell, c.AutoCopy, c.Fullscreen, c.NoResize = snd.Bool, bell.Bool, ac.Bool, fs.Bool, nores.Bool
+		c.Sound, c.Bell, c.AutoCopy = snd.Bool, bell.Bool, ac.Bool
 		c.NoHostMouse, c.PgScroll = nomouse.Bool, pgs.Bool
 		c.ModemSound, c.ModemVol = modem.Bool, mvol.Choice()
 		c.RIP = ripf.Choice()
@@ -921,10 +920,11 @@ func (a *App) settings() {
 	more := []*Field{
 		buttonField("Display options...", func(a *App) { a.displaySettings() }),
 		buttonField("Scrollback & audio cache...", func(a *App) { a.cacheSettings() }),
+		buttonField("Updates...", func(a *App) { a.updateSettings() }),
 		buttonField("Color palette...", func(a *App) { a.push(&PaletteModal{}) }),
 		buttonField("Themes & borders...", func(a *App) { a.colorMenu() }),
 	}
-	a.settingsForm("Settings", []*Field{dl, term, mode, dsort, snd, bell, modem, mvol, ripf, ac, fs, nores, nomouse, pgs}, more, apply)
+	a.settingsForm("Settings", []*Field{dl, term, mode, dsort, snd, bell, modem, mvol, ripf, ac, nomouse, pgs}, more, apply)
 }
 
 func (a *App) displaySettings() {
@@ -935,9 +935,24 @@ func (a *App) displaySettings() {
 	smooth := boolField("Smooth scaling", c.Smooth)
 	block := boolField("Block cursor", c.BlockCur)
 	splash := boolField("Show logo at start-up", !c.NoSplash)
-	a.settingsForm("Display options", []*Field{ice, nine, scale, smooth, block, splash}, []*Field{{Kind: fLabel}}, func() {
+	fs := boolField("Start fullscreen", c.Fullscreen)
+	nores := boolField("Ignore host resize requests", c.NoResize)
+	a.settingsForm("Display options", []*Field{ice, nine, scale, smooth, block, splash, fs, nores}, []*Field{{Kind: fLabel}}, func() {
+		c.Fullscreen, c.NoResize = fs.Bool, nores.Bool
 		c.ICE, c.NineDot, c.Scale, c.Smooth, c.BlockCur = ice.Bool, nine.Bool, scale.Choice(), smooth.Bool, block.Bool
 		c.NoSplash = !splash.Bool
+	})
+}
+
+func (a *App) updateSettings() {
+	c := a.cfg
+	chk := boolField("Check for updates at start-up", !c.NoUpdateCheck)
+	extra := []*Field{{Kind: fLabel},
+		buttonField("Check for updates now", func(a *App) { a.checkUpdate(true) }),
+		{Kind: fLabel, Label: "Installed: GoTerm " + Version}}
+	a.settingsForm("Updates", []*Field{chk}, extra, func() {
+		c.NoUpdateCheck = !chk.Bool
+		c.SkipVer = ""
 	})
 }
 

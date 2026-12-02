@@ -138,40 +138,42 @@ type DialEntry struct {
 }
 
 type Config struct {
-	Palette     [16]RGB             `json:"palette"`
-	Roles       [numRoles]RoleColor `json:"roles"`
-	Entries     []DialEntry         `json:"entries,omitempty"` // legacy: now stored in goterm.lst
-	DirSort     string              `json:"dirsort"`           // name, last or none
-	ICE         bool                `json:"ice"`
-	NineDot     bool                `json:"ninedot"`
-	Scale       string              `json:"scale"` // fit, integer, stretch
-	Smooth      bool                `json:"smooth"`
-	BlockCur    bool                `json:"blockcursor"`
-	Scrollback  int                 `json:"scrollback"`
-	KeepOnClear bool                `json:"sb_on_clear"`
-	DownDir     string              `json:"downdir"`
-	Sound       bool                `json:"sound"`
-	Bell        bool                `json:"bell"`
-	AutoCopy    bool                `json:"autocopy"`
-	Term        string              `json:"term"`
-	Mode        string              `json:"mode"`
-	LastDir     string              `json:"lastdir"`
-	Fullscreen  bool                `json:"fullscreen"`
-	CacheMaxMB  int                 `json:"cachemaxmb"`  // audio cache limit, 0 = unlimited
-	CacheClear  bool                `json:"cacheclear"`  // clear the audio cache at start-up
-	NoHostMouse bool                `json:"nohostmouse"` // ignore BBS mouse reporting
-	PgScroll    bool                `json:"pgscroll"`    // PgUp/PgDn scroll the scrollback
-	NoSplash    bool                `json:"nosplash"`    // skip the start-up logo
-	NoResize    bool                `json:"noresize"`    // ignore host resize requests
-	ModemSound  bool                `json:"modemsound"`  // Cozmo's Modem sound while connecting (off by default)
-	ModemVol    string              `json:"modemvol"`    // 25%, 50% or 100%
-	RIP         string              `json:"rip"`         // RIPscrip graphics: off, 1.54 or 3.0 (off by default)
-	Themes      []Theme             `json:"themes"`
-	Theme       string              `json:"theme"`
-	UIPalette   [16]RGB             `json:"uipalette"`
-	Border      [9]uint8            `json:"border"`
-	Ver         int                 `json:"ver"`
-	path        string
+	Palette       [16]RGB             `json:"palette"`
+	Roles         [numRoles]RoleColor `json:"roles"`
+	Entries       []DialEntry         `json:"entries,omitempty"` // legacy: now stored in goterm.lst
+	DirSort       string              `json:"dirsort"`           // name, last or none
+	ICE           bool                `json:"ice"`
+	NineDot       bool                `json:"ninedot"`
+	Scale         string              `json:"scale"` // fit, integer, stretch
+	Smooth        bool                `json:"smooth"`
+	BlockCur      bool                `json:"blockcursor"`
+	Scrollback    int                 `json:"scrollback"`
+	KeepOnClear   bool                `json:"sb_on_clear"`
+	DownDir       string              `json:"downdir"`
+	Sound         bool                `json:"sound"`
+	Bell          bool                `json:"bell"`
+	AutoCopy      bool                `json:"autocopy"`
+	Term          string              `json:"term"`
+	Mode          string              `json:"mode"`
+	LastDir       string              `json:"lastdir"`
+	Fullscreen    bool                `json:"fullscreen"`
+	CacheMaxMB    int                 `json:"cachemaxmb"`  // audio cache limit, 0 = unlimited
+	CacheClear    bool                `json:"cacheclear"`  // clear the audio cache at start-up
+	NoHostMouse   bool                `json:"nohostmouse"` // ignore BBS mouse reporting
+	PgScroll      bool                `json:"pgscroll"`    // PgUp/PgDn scroll the scrollback
+	NoSplash      bool                `json:"nosplash"`    // skip the start-up logo
+	NoUpdateCheck bool                `json:"noupdcheck"`  // do not look for a new version at start-up
+	SkipVer       string              `json:"skipver"`     // release the user chose to skip
+	NoResize      bool                `json:"noresize"`    // ignore host resize requests
+	ModemSound    bool                `json:"modemsound"`  // Cozmo's Modem sound while connecting (off by default)
+	ModemVol      string              `json:"modemvol"`    // 25%, 50% or 100%
+	RIP           string              `json:"rip"`         // RIPscrip graphics: off, 1.54 or 3.0 (off by default)
+	Themes        []Theme             `json:"themes"`
+	Theme         string              `json:"theme"`
+	UIPalette     [16]RGB             `json:"uipalette"`
+	Border        [9]uint8            `json:"border"`
+	Ver           int                 `json:"ver"`
+	path          string
 }
 
 func newDefaultConfig() *Config {

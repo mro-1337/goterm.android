@@ -55,3 +55,16 @@ func TestSplashShot(t *testing.T) {
 	a.splashStart = a.splashStart.Add(-1700 * time.Millisecond)
 	shotPNG(t, a, "/tmp/sp2.png")
 }
+
+func TestUpdateShots(t *testing.T) {
+	if os.Getenv("SHOTS") == "" {
+		t.Skip()
+	}
+	a := NewApp(newDefaultConfig())
+	theApp = a
+	a.updateSettings()
+	shotPNG(t, a, "/tmp/u1.png")
+	a.modals = []Modal{a.dir}
+	a.offerUpdate(&relInfo{Tag: "v1.19.0", Body: "## 1.19.0\n* **New** thing one\n* another thing", Page: "https://github.com/mro-1337/goterm/releases"})
+	shotPNG(t, a, "/tmp/u2.png")
+}

@@ -23,7 +23,9 @@ func main() {
 	if sa.Term != "" {
 		cfg.Term = sa.Term
 	}
+	cleanOldExe()
 	app := NewApp(cfg)
+	app.autoCheckUpdate()
 	if sa.Target == "" {
 		app.StartSplash()
 	}

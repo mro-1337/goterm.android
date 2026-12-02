@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.19.0 (2026-12-02)
+- **Update from inside GoTerm.** It checks GitHub for a newer release at start-up (Settings > Updates... turns
+  this off) and on **F9**. *Update* downloads the zip for your system (verified HTTPS), checks the program, replaces
+  the running one and offers to restart. *Later* and *Skip* are there too. Android only reports that a new APK
+  exists. See the User Guide.
+- Settings: *Start fullscreen* and *Ignore host resize requests* moved into *Display options*; new *Updates...* page.
+
 ## 1.18.1 (2026-12-02)
 - **New dialing directory layout.** The list is shorter and a *Commands* panel under it lists every key, grouped
   (Call, Find, Directory, Program) with a plain description. The status bar now only shows the essentials:
