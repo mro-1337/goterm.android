@@ -1,4 +1,4 @@
-# GoTerm 1.18.1 - User Guide
+# GoTerm 1.19.0 - User Guide
 
 GoTerm is a Windows telnet/BBS terminal modelled on SyncTERM. Run `goterm.exe`; no installation is needed.
 Settings are stored in `%APPDATA%\GoTerm\config.json`.
@@ -17,7 +17,9 @@ Settings are stored in `%APPDATA%\GoTerm\config.json`.
 | F4 | Interface themes |
 | F5 or Alt+Q | Quick connect (host:port, host port, ssh://user@host) |
 | F6 | Local test pattern (colors, sixel, music) |
-| F7 | Import a SyncTERM `syncterm.lst` |
+| F7 | Import a SyncTERM `syncterm.lst` (file) |
+| U | Import a list: syncterm.bbsdev.net, ipingthereforeiam.com, any web address, or a file |
+| F9 | Check GitHub for a new GoTerm and update |
 | Q / F10 / Esc | Quit |
 
 Each entry has: name, address, port, connection type (telnet or raw), terminal type, screen mode
@@ -319,3 +321,17 @@ polygon-Bezier commands, SkyPix, and sound. These are accepted and ignored.
 
 The RIPscrip engine is a port of the one in SyncTERM (ripper.c, GPL-2.0-or-later, by Stephen Hurd and contributors),
 including its tables and the BGI-compatible drawing. See NOTICE.md.
+
+## Updating GoTerm
+GoTerm looks at the newest release on github.com/mro-1337/goterm a few seconds after it starts (turn this off
+in Settings > Updates... > *Check for updates at start-up*). Press **F9** (or Settings > Updates... > *Check
+for updates now*) to check by hand.
+
+When a newer version exists a box shows what is new with three buttons: **Update** downloads the zip for your
+system over HTTPS, takes the program out of it, checks it is a real executable and replaces the running
+program; **Later** asks again next start; **Skip** stops asking about that version. On Windows and the Linux
+window version GoTerm then offers to restart itself; the Linux terminal version (`goterm-cli`) asks you to
+start it again. Windows keeps the old program as `goterm.exe.old` for one run and deletes it at the next start.
+If the folder is write-protected the update fails with a message and nothing is changed; download the zip from
+the release page instead. The Android app does not update itself: it tells you a new version exists and where the
+APK is (github.com/mro-1337/goterm.android/releases). Versions before 1.19.0 cannot update themselves.
