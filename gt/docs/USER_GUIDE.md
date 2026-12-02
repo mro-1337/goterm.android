@@ -1,4 +1,4 @@
-# GoTerm 1.17.1 - User Guide
+# GoTerm 1.18.1 - User Guide
 
 GoTerm is a Windows telnet/BBS terminal modelled on SyncTERM. Run `goterm.exe`; no installation is needed.
 Settings are stored in `%APPDATA%\GoTerm\config.json`.
@@ -166,7 +166,7 @@ the BBS clears it (Settings > "Keep screen in scrollback on clear"). Size: Setti
     goterm-cli [options] [host[:port] | ssh://user@host | rlogin://host | directory-entry-name]
 
 Without a target the dialing directory opens. Options: `-mode 80x25|80x28|80x30|80x43|80x50|80x60`, `-term TYPE`,
-`-user NAME`, `-256` (use the 256-colour palette instead of 24-bit colour; chosen automatically unless `COLORTERM` is
+`-user NAME`, `-256` (use the 256-color palette instead of 24-bit color; chosen automatically unless `COLORTERM` is
 `truecolor`). The terminal window must be at least as big as the BBS screen. Alt+Z or Ctrl+] opens the online menu;
 the mouse selects and copies (via OSC 52) and the wheel scrolls back; paste with your terminal's paste. Sixel graphics
 and sound-through-the-terminal are not available in the CLI (sound uses paplay/aplay if installed).
@@ -297,3 +297,25 @@ Pictures can be layered through masks (`MFILE=` with a stored P4 PBM file, or `M
 background is drawn first, then the foreground only where the mask has a 1 bit. A missing mask draws the whole picture.
 
 The JPEG XL decoder is third-party code under the MIT license (`source/third_party/jxl/LICENSE`).
+
+## RIPscrip graphics
+
+RIPscrip (RIP) is the vector graphics protocol that some BBSes use for pictures, menus and clickable buttons.
+It is off by default: turn it on in Settings > **RIPscrip graphics (next call)** (1.54 or 3.0), then dial. The setting
+applies to the next call.
+
+When it is on, GoTerm answers the host's RIP query (`ESC [ !`) with the RIPscrip version, as SyncTERM does. The first
+RIP command the host sends switches the screen to a 640x350 picture with an 80-column text window on top: ordinary BBS
+text and ANSI colors are drawn into that window with the 8x8 font, and the picture is scaled to the window.
+
+What works: lines, rectangles, bars, circles, ovals, arcs, pie slices, polygons, polylines, Bezier curves, flood fill,
+fill patterns, line styles and widths, XOR write mode, the 16-color EGA palette (and palette changes), the bitmap font
+and the ten Borland stroke fonts (any size, horizontal or vertical), viewports and text windows, copy region, get and
+put image (clipboard), **mouse regions** and **buttons** (with bevel, chisel, sunken and recessed styles, invert on
+click, radio and checkbox groups, hot keys) that send their command to the host. Typing a button's hot key presses it.
+
+Not done yet: icon (.ICN) buttons and icons, the text variables ($DATE$ and so on), scene files, the RIPscrip 2 and 3
+polygon-Bezier commands, SkyPix, and sound. These are accepted and ignored.
+
+The RIPscrip engine is a port of the one in SyncTERM (ripper.c, GPL-2.0-or-later, by Stephen Hurd and contributors),
+including its tables and the BGI-compatible drawing. See NOTICE.md.
