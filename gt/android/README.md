@@ -29,7 +29,8 @@ the Go code: `sh android/build-engine.sh` from the project root (needs Go only).
 
 * Tap = click (menus, tabs, buttons); double tap = double click; drag up/down (or two fingers) = scroll / scrollback;
   long press then drag = select text (copied automatically).
-* The bar below the screen has Esc, Tab, sticky Ctrl and Alt, arrows, PgUp/PgDn, Home/End, Ins/Del, F1-F12, the
+* The bar below the screen has Esc, Tab, sticky Ctrl and Alt, arrows, PgUp/PgDn, Home/End, Ins/Del, **Commands** (Help, Settings,
+  Color theme, Quick connect, Updates, Quit; raw F1-F12 for the BBS are in there too), the
   keyboard toggle and **Menu** (tabs, quick connect, online menu, paste, upload/download, hang up, file import/export).
 * Back = Esc. Quit from the dialing directory with Q (or the menu). `telnet://`, `ssh://` and `rlogin://` links open in GoTerm.
 * Downloads land in the app's Download folder; use Menu > "Save a downloaded file..." to copy one to a place of your choice.
