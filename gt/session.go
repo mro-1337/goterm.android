@@ -675,6 +675,23 @@ func (a *App) logPath() string {
 	return filepath.Join(filepath.Dir(a.cfg.path), "zmodem.log")
 }
 
+// jxlLog appends a line to jxl.log next to the config file.
+func (a *App) jxlLog(format string, args ...interface{}) {
+	if a.cfg.path == "" {
+		return
+	}
+	p := filepath.Join(filepath.Dir(a.cfg.path), "jxl.log")
+	if fi, err := os.Stat(p); err == nil && fi.Size() > 256<<10 {
+		os.Remove(p)
+	}
+	f, err := os.OpenFile(p, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	fmt.Fprintf(f, "%s "+format+"\n", append([]interface{}{time.Now().Format("2006-01-02 15:04:05")}, args...)...)
+}
+
 func (s *Session) tracef(format string, args ...interface{}) {
 	p := s.a.logPath()
 	if p == "" {

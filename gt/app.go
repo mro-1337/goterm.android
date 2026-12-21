@@ -81,6 +81,7 @@ func NewApp(cfg *Config) *App {
 	a := &App{cfg: cfg, curOn: true, dirty: true}
 	a.initTabs()
 	theApp = a
+	jxlLogf = a.jxlLog
 	a.pal = BuildPalette(&cfg.Palette)
 	a.uiPal = BuildPalette(&cfg.UIPalette)
 	cacheStartup(cfg)

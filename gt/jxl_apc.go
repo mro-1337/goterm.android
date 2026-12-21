@@ -61,6 +61,10 @@ func isImageName(n string) bool {
 	return strings.HasSuffix(n, ".jxl") || strings.HasSuffix(n, ".ppm") || strings.HasSuffix(n, ".pbm")
 }
 
+// jxlLogf, if set, records pictures that could not be decoded (jxl.log in
+// the config folder), so a missing picture can be traced.
+var jxlLogf func(format string, args ...interface{})
+
 type drawOpts struct {
 	sx, sy, sw, sh int
 	dx, dy         int
@@ -162,6 +166,9 @@ func (p *Parser) drawImageAPC(verb, rest string) {
 			img, err = decodePPM(data)
 		}
 		if err != nil {
+			if jxlLogf != nil {
+				jxlLogf("%s %q: %v (%d bytes)", verb, arg, err, len(data))
+			}
 			return nil
 		}
 		return img
@@ -202,22 +209,20 @@ func (s *Screen) DrawPixels(img image.Image, o drawOpts) {
 	s.ensureGfx()
 	stride := s.gfxStride()
 	maxW, maxH := s.Cols*s.CW, s.Rows*s.CH
+	// pix returns the picture pixel as 0xAARRGGBB with straight (not
+	// premultiplied) colour.
 	var pix func(x, y int) uint32
 	switch m := img.(type) {
-	case *image.RGBA:
-		pix = func(x, y int) uint32 {
-			i := (y-b.Min.Y)*m.Stride + (x-b.Min.X)*4
-			return 0xFF000000 | uint32(m.Pix[i])<<16 | uint32(m.Pix[i+1])<<8 | uint32(m.Pix[i+2])
-		}
 	case *image.NRGBA:
 		pix = func(x, y int) uint32 {
 			i := (y-b.Min.Y)*m.Stride + (x-b.Min.X)*4
-			return 0xFF000000 | uint32(m.Pix[i])<<16 | uint32(m.Pix[i+1])<<8 | uint32(m.Pix[i+2])
+			return uint32(m.Pix[i+3])<<24 | uint32(m.Pix[i])<<16 | uint32(m.Pix[i+1])<<8 | uint32(m.Pix[i+2])
 		}
 	default:
+		// image.RGBA and the rest: colours may be premultiplied, so go through NRGBA.
 		pix = func(x, y int) uint32 {
 			c := color.NRGBAModel.Convert(img.At(x, y)).(color.NRGBA)
-			return 0xFF000000 | uint32(c.R)<<16 | uint32(c.G)<<8 | uint32(c.B)
+			return uint32(c.A)<<24 | uint32(c.R)<<16 | uint32(c.G)<<8 | uint32(c.B)
 		}
 	}
 	outW, outH := o.sw*o.zx, o.sh*o.zy
@@ -250,7 +255,21 @@ func (s *Screen) DrawPixels(img image.Image, o drawOpts) {
 			if o.mask != nil && !o.mask.Draws(o.mx+sx, o.my+(sy-o.sy-b.Min.Y)) {
 				continue
 			}
-			row[dx] = pix(sx+o.sx+b.Min.X, sy)
+			v := pix(sx+o.sx+b.Min.X, sy)
+			switch a := v >> 24; a {
+			case 0: // transparent: leave the screen alone
+			case 255:
+				row[dx] = v | 0xFF000000
+			default:
+				// Partly see-through: blend with what is on the screen in 8-bit sRGB
+				// (the text layer shows as black here).
+				d := row[dx] & 0xFFFFFF
+				mix := func(sh uint) uint32 {
+					sc, dc := v>>sh&0xFF, d>>sh&0xFF
+					return (sc*a + dc*(255-a) + 127) / 255
+				}
+				row[dx] = 0xFF000000 | mix(16)<<16 | mix(8)<<8 | mix(0)
+			}
 		}
 	}
 	s.Dirty = true

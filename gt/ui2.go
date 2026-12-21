@@ -32,7 +32,7 @@ func hexPal(v [16]uint32) (p [16]RGB) {
 }
 
 var palPresets = []palPreset{
-	{"SyncTERM VGA (default)", defaultPalette()},
+	{"VGA (default)", defaultPalette()},
 	{"Classic VGA (AA/55/FF)", oldVGA},
 	{"Windows console", hexPal([16]uint32{0x000000, 0x800000, 0x008000, 0x808000, 0x000080, 0x800080, 0x008080, 0xC0C0C0,
 		0x808080, 0xFF0000, 0x00FF00, 0xFFFF00, 0x0000FF, 0xFF00FF, 0x00FFFF, 0xFFFFFF})},

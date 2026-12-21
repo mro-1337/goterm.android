@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.19.4 (2026-12-21)
+- **JPEG XL pictures now decode correctly.** Three of the four AFV block types (the mirrored ones) were drawn
+  unmirrored, which tore edges and left chunks of wrong colour in lossy pictures such as Funeral Quest's. Checked
+  against libjxl on real door pictures: every block type now matches (PSNR 60+ dB, was 27).
+- JPEG XL pictures with an alpha channel now blend with the screen (alpha 0 leaves it alone, 255 replaces it).
+- A picture that cannot be decoded is logged to **jxl.log** (next to config.json) so a missing picture can be traced.
+- The name "SyncTERM Blue" theme is now "Classic Blue"; "modeled after" wording removed from the docs.
+
 ## 1.19.3 (2026-12-02)
 - **F-keys are in order** in the dialing directory legend and Help: F1, F2, F4, F9, F10.
 - **Click or tap any command in the legend** under the dialing list and it runs, same as pressing its key.
@@ -160,7 +168,7 @@
 - Directory footer lists the new S / D / U keys.
 
 ## 1.13.0 (2026-10-29)
-- The dialing directory is now saved in **goterm.lst** (SyncTERM-style INI, next to config.json). An existing
+- The dialing directory is now saved in **goterm.lst** (INI format, next to config.json). An existing
   directory in config.json is moved there automatically on first start.
 - **Remove duplicate entries** (D in the directory): same address, port and connection type; call counts and the
   latest call time are merged. Imports also skip entries you already have.
@@ -296,14 +304,14 @@
 ## 1.0.0 (2026-10-21)
 First numbered release.
 
-- Native Windows window (Win32, no third-party modules); SyncTERM-style dialing directory.
-- ANSI/ANSImation fidelity: CP437 fonts from SyncTERM (8x16, 8x14, 8x8), 9-dot cells, blink, ICE colors,
+- Native Windows window (Win32, no third-party modules); dialing directory.
+- ANSI/ANSImation fidelity: CP437 fonts (8x16, 8x14, 8x8), 9-dot cells, blink, ICE colors,
   scroll regions, scrollback, 16 / 256 / truecolor SGR.
 - Sixel graphics, ANSI music (CSI | / BananaCom / CSI M) and bell.
 - ZMODEM upload and download (auto-detected, tested against lrzsz sz/rz over telnet).
 - Telnet (IAC negotiation, NAWS, terminal type) and raw TCP connections.
 - Copy/paste: mouse selection copies on release; Alt+V / Shift+Ins / right-click paste.
-- Terminal palette defaults to SyncTERM's VGA colors (A8/54/FF); import from a console .reg file.
+- Terminal palette defaults to the standard VGA colors (A8/54/FF); import from a console .reg file.
 - Interface themes (17, including Black & White), separate from terminal colors; editable border
   characters; per-element colors with a 256-color picker; save your own themes.
 - Delete in the dialing directory is immediate (no prompt).

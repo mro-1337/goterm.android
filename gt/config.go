@@ -17,7 +17,7 @@ var oldVGA = [16]RGB{
 	{0x55, 0x55, 0xFF}, {0xFF, 0x55, 0xFF}, {0x55, 0xFF, 0xFF}, {0xFF, 0xFF, 0xFF},
 }
 
-// defaultPalette is the VGA palette SyncTERM displays (6-bit DAC values
+// defaultPalette is the standard VGA palette (6-bit DAC values
 // 0x2A/0x15/0x3F scaled to A8/54/FF), in ANSI order (1 = red, 4 = blue).
 func defaultPalette() [16]RGB {
 	return [16]RGB{
@@ -108,7 +108,7 @@ func defaultRoles() [numRoles]RoleColor {
 		rTitle:    {0, 7},  // black on grey
 		rText:     {7, 4},  // grey on blue
 		rHilite:   {14, 4}, // yellow on blue
-		rSelect:   {0, 3},  // black on brown (SyncTERM style bar)
+		rSelect:   {0, 3},  // black on brown (classic menu bar)
 		rInput:    {15, 0}, // white on black
 		rStatus:   {0, 7},  // black on grey
 		rShadow:   {8, 0},  // dark grey on black
@@ -231,7 +231,10 @@ func LoadConfig() *Config {
 	if c.DirSort == "" {
 		c.DirSort = "name"
 	}
-	if c.Theme == "SyncTERM Blue" && c.Roles[rBackdrop] == (RoleColor{1, 0}) {
+	if c.Theme == "SyncTERM Blue" {
+		c.Theme = "Classic Blue" // renamed
+	}
+	if c.Theme == "Classic Blue" && c.Roles[rBackdrop] == (RoleColor{1, 0}) {
 		c.Roles[rBackdrop] = RoleColor{4, 0} // was mistakenly red
 	}
 	if c.Ver < 2 {

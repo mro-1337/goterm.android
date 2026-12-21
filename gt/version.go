@@ -1,4 +1,4 @@
 package main
 
 // Version is the GoTerm release number (semantic versioning).
-const Version = "1.19.3"
+const Version = "1.19.4"

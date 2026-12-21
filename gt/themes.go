@@ -62,7 +62,7 @@ func mono(p [16]RGB) (o [16]RGB) {
 }
 
 var builtinThemes = []Theme{
-	{Name: "SyncTERM Blue", Palette: vga, Roles: defaultRoles()},
+	{Name: "Classic Blue", Palette: vga, Roles: defaultRoles()},
 	{Name: "Black & White", Palette: mono(vga), Border: borderDouble, Roles: mkRoles([numRoles][2]uint8{{8, 0}, {15, 0}, {0, 15}, {7, 0}, {15, 0}, {0, 7}, {15, 8}, {0, 15}, {8, 0}, {0, 15}})},
 	{Name: "White Paper", Palette: mono(vga), Border: borderSingle, Roles: mkRoles([numRoles][2]uint8{{7, 15}, {0, 15}, {15, 0}, {0, 15}, {8, 15}, {15, 0}, {0, 7}, {15, 0}, {8, 7}, {15, 0}})},
 	{Name: "Classic Gray", Border: borderSingle, Palette: vga, Roles: mkRoles([numRoles][2]uint8{{8, 0}, {0, 7}, {15, 1}, {0, 7}, {1, 7}, {15, 0}, {15, 0}, {15, 4}, {8, 0}, {15, 1}})},
